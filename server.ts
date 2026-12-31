@@ -1,5 +1,6 @@
 import express, { Request, Response } from 'express';
 import http from 'http';
+import https from 'https';
 import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
@@ -8,11 +9,12 @@ import { NSE_STOCKS, DEFAULT_WATCHLIST, NSE_STOCK_MAP } from './src/data/nseCata
 
 dotenv.config();
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+const currentDir =
+  typeof __dirname !== 'undefined'
+    ? __dirname
+    : path.dirname(fileURLToPath(import.meta.url));
 
 const PORT = Number(process.env.PORT) || 3000;
-const isProd = process.env.NODE_ENV === 'production';
 
 // Strict symbol validator (allow standard NSE tickers, hyphens, &, and index carets)
 const SYMBOL_REGEX = /^[\^A-Z0-9&-]{1,22}(\.NS|\.BO)?$/;
@@ -109,25 +111,60 @@ const FETCH_HEADERS = {
   Accept: 'application/json',
 };
 
+function httpsGetJson(urlString: string, timeoutMs: number, redirectsLeft = 3): Promise<any> {
+  return new Promise((resolve, reject) => {
+    const req = https.get(
+      urlString,
+      {
+        headers: FETCH_HEADERS,
+      },
+      (res) => {
+        const status = res.statusCode || 0;
+        if (status >= 300 && status < 400 && res.headers.location && redirectsLeft > 0) {
+          res.resume();
+          const nextUrl = res.headers.location.startsWith('http')
+            ? res.headers.location
+            : new URL(res.headers.location, urlString).toString();
+          httpsGetJson(nextUrl, timeoutMs, redirectsLeft - 1).then(resolve, reject);
+          return;
+        }
+        if (status < 200 || status >= 300) {
+          res.resume();
+          reject(new Error(`Yahoo Finance returned ${status}`));
+          return;
+        }
+        let body = '';
+        res.setEncoding('utf8');
+        res.on('data', (chunk) => {
+          body += chunk;
+        });
+        res.on('end', () => {
+          try {
+            resolve(JSON.parse(body));
+          } catch (err) {
+            reject(err instanceof Error ? err : new Error(String(err)));
+          }
+        });
+      }
+    );
+
+    req.setTimeout(timeoutMs, () => {
+      req.destroy(new Error('Market data request timed out'));
+    });
+
+    req.on('error', (err) => {
+      reject(err);
+    });
+  });
+}
+
 async function fetchYahooJson(pathnameAndQuery: string): Promise<any> {
   const hosts = ['https://query1.finance.yahoo.com', 'https://query2.finance.yahoo.com'];
   let lastError: Error | null = null;
 
   for (const host of hosts) {
     try {
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 8000);
-      const res = await fetch(`${host}${pathnameAndQuery}`, {
-        headers: FETCH_HEADERS,
-        signal: controller.signal,
-      });
-      clearTimeout(timeout);
-
-      if (!res.ok) {
-        lastError = new Error(`Yahoo Finance returned ${res.status}`);
-        continue;
-      }
-      return await res.json();
+      return await httpsGetJson(`${host}${pathnameAndQuery}`, 8000);
     } catch (err) {
       lastError = err instanceof Error ? err : new Error(String(err));
     }
@@ -467,7 +504,7 @@ async function createServer() {
 
   // Vite dev middleware vs static production build
   const httpServer = http.createServer(app);
-  if (!isProd) {
+  if (process.env.NODE_ENV !== 'production') {
     const disableHmr = process.env.DISABLE_HMR === 'true';
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
@@ -502,8 +539,8 @@ async function createServer() {
 
     app.use(vite.middlewares);
   } else {
-    const distPath = path.resolve(__dirname, 'dist');
-    const srcAssets = path.resolve(__dirname, 'dist/src/assets');
+    const distPath = path.resolve(currentDir, 'dist');
+    const srcAssets = path.resolve(currentDir, 'dist/src/assets');
     if (fs.existsSync(srcAssets)) {
       app.use('/src/assets', express.static(srcAssets));
     }
