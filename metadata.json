@@ -1,0 +1,6 @@
+{
+  "name": "DalalDesk",
+  "description": "Risk-free Indian NSE stock market simulator starting with ₹1,00,000 virtual cash, live chart analysis tools, and a shared friends leaderboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

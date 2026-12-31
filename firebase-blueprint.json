@@ -1,0 +1,165 @@
+{
+  "entities": {
+    "TraderProfile": {
+      "title": "TraderProfile",
+      "description": "Private paper-trading account settings, cash balance, stats, watchlist, and league memberships.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "photoURL": { "type": "string", "maxLength": 512 },
+        "cash": { "type": "number" },
+        "startingCash": { "type": "number" },
+        "realizedPnl": { "type": "number" },
+        "totalTrades": { "type": "number" },
+        "winningTrades": { "type": "number" },
+        "watchlist": { "type": "array" },
+        "leagueCodes": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "displayName", "photoURL", "cash", "startingCash", "realizedPnl", "totalTrades", "winningTrades", "watchlist", "leagueCodes", "createdAt", "updatedAt"]
+    },
+    "Holding": {
+      "title": "Holding",
+      "description": "Owned equity position for a single NSE ticker.",
+      "type": "object",
+      "properties": {
+        "symbol": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "companyName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "sector": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "quantity": { "type": "number" },
+        "avgBuyPrice": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["symbol", "companyName", "sector", "quantity", "avgBuyPrice", "updatedAt"]
+    },
+    "TradeOrder": {
+      "title": "TradeOrder",
+      "description": "Executed or pending virtual buy/sell order.",
+      "type": "object",
+      "properties": {
+        "symbol": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "companyName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "side": { "type": "string", "enum": ["BUY", "SELL"] },
+        "orderType": { "type": "string", "enum": ["MARKET", "LIMIT"] },
+        "quantity": { "type": "number" },
+        "price": { "type": "number" },
+        "limitPrice": { "type": "number" },
+        "status": { "type": "string", "enum": ["FILLED", "OPEN", "CANCELLED"] },
+        "realizedPnl": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "filledAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["symbol", "companyName", "side", "orderType", "quantity", "price", "limitPrice", "status", "realizedPnl", "createdAt", "filledAt"]
+    },
+    "ChartDrawing": {
+      "title": "ChartDrawing",
+      "description": "Persisted trendline or horizontal ray annotation on an NSE chart.",
+      "type": "object",
+      "properties": {
+        "symbol": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "kind": { "type": "string", "enum": ["trendline", "hline"] },
+        "points": { "type": "array" },
+        "color": { "type": "string", "minLength": 4, "maxLength": 20 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["symbol", "kind", "points", "color", "createdAt"]
+    },
+    "PriceAlert": {
+      "title": "PriceAlert",
+      "description": "Target price alert evaluated against incoming NSE quotes.",
+      "type": "object",
+      "properties": {
+        "symbol": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "condition": { "type": "string", "enum": ["above", "below"] },
+        "targetPrice": { "type": "number" },
+        "triggered": { "type": "boolean" },
+        "note": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "triggeredAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["symbol", "condition", "targetPrice", "triggered", "note", "createdAt", "triggeredAt"]
+    },
+    "EquitySnapshot": {
+      "title": "EquitySnapshot",
+      "description": "Daily mark-to-market equity snapshot for the portfolio equity curve.",
+      "type": "object",
+      "properties": {
+        "dateKey": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "equity": { "type": "number" },
+        "cash": { "type": "number" },
+        "investedValue": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["dateKey", "equity", "cash", "investedValue", "updatedAt"]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Compact public ranking summary (zero PII) for the shared live leaderboard.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "photoURL": { "type": "string", "maxLength": 512 },
+        "startingCash": { "type": "number" },
+        "equity": { "type": "number" },
+        "returnPct": { "type": "number" },
+        "totalTrades": { "type": "number" },
+        "winRate": { "type": "number" },
+        "topSymbol": { "type": "string", "maxLength": 24 },
+        "leagueCodes": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "photoURL", "startingCash", "equity", "returnPct", "totalTrades", "winRate", "topSymbol", "leagueCodes", "updatedAt"]
+    },
+    "FriendLeague": {
+      "title": "FriendLeague",
+      "description": "Private friend competition league identified by a 6-character invite code.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "minLength": 6, "maxLength": 6, "pattern": "^[A-Z0-9]{6}$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "createdBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "memberCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "name", "createdBy", "memberCount", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/TraderProfile" },
+      "description": "Private account state and virtual cash balance for a trader."
+    },
+    "/users/{userId}/holdings/{holdingId}": {
+      "schema": { "$ref": "#/entities/Holding" },
+      "description": "Owned NSE equity positions."
+    },
+    "/users/{userId}/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/TradeOrder" },
+      "description": "Executed and open limit orders."
+    },
+    "/users/{userId}/drawings/{drawingId}": {
+      "schema": { "$ref": "#/entities/ChartDrawing" },
+      "description": "Saved trendlines and horizontal price lines."
+    },
+    "/users/{userId}/alerts/{alertId}": {
+      "schema": { "$ref": "#/entities/PriceAlert" },
+      "description": "Saved NSE price alerts."
+    },
+    "/users/{userId}/equityHistory/{dateKey}": {
+      "schema": { "$ref": "#/entities/EquitySnapshot" },
+      "description": "Daily equity history snapshots."
+    },
+    "/leaderboard/{userId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Public compact leaderboard summary without email or PII."
+    },
+    "/leagues/{leagueCode}": {
+      "schema": { "$ref": "#/entities/FriendLeague" },
+      "description": "Private friend leagues keyed by 6-character invite code."
+    }
+  }
+}

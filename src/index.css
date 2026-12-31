@@ -1,0 +1,84 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-canvas: #0E1116;
+  --color-chart: #131722;
+  --color-panel: #171C28;
+  --color-hover: #1E2433;
+  --color-hairline: #252C3D;
+  --color-ink: #E5E9F0;
+  --color-muted: #848E9F;
+  --color-terminal-blue: #2962FF;
+  --color-bull: #089981;
+  --color-bear: #F23645;
+  --color-alert: #F59E0B;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    letter-spacing: 0.005em;
+  }
+
+  /* Custom subtle dark scrollbars for dense terminal panes */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #2A3244 transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background-color: #2A3244;
+    border-radius: 3px;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background-color: #3A455C;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes flash-up {
+  0% { background-color: rgba(8, 153, 129, 0.22); }
+  100% { background-color: transparent; }
+}
+
+@keyframes flash-down {
+  0% { background-color: rgba(242, 54, 69, 0.22); }
+  100% { background-color: transparent; }
+}
+
+.animate-flash-up {
+  animation: flash-up 650ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.animate-flash-down {
+  animation: flash-down 650ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-flash-up,
+  .animate-flash-down {
+    animation: none;
+  }
+}
